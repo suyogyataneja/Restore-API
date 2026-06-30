@@ -1,12 +1,30 @@
 import { useEffect, useState } from "react"
 import type { Product } from "../models/product";
 import Catalog from "../../features/catalog/Catalog";
-import { Button, Container, Typography } from "@mui/material";
+import {  Box, Container, createTheme, CssBaseline, ThemeProvider } from "@mui/material";
+import NavBar from "./NavBar";
 
 
 function App() {
 
   const[products, setProducts]=useState<Product[]>([]);
+
+   const[darkMode,setDarkMode]= useState(false);
+
+
+
+  // const darkMode = true;
+  const palleteType = darkMode ? 'dark' : 'light';
+
+  const theme = createTheme({
+    palette:{
+      mode:palleteType,
+      background:{
+        default:(palleteType ==='light') ? '#eaeaea' : '#121212'
+      }
+    }
+  })
+
 
   useEffect(() =>{
 
@@ -22,29 +40,37 @@ function App() {
   
 // }
 
-const addProduct= () => {
-    setProducts((existingProducts) => [...existingProducts, 
-      { id: existingProducts.length +1,
-        name: 'product' + (existingProducts.length + 1),
-        price: (existingProducts.length * 100) + 100,
-        quantityInStock: 100,
-        description:'test',
-        pictureUrl:'https://picsum.photo/200',
-        type:'test',
-        brand:'test'
-      }])
-  }
+
   // function addproducts(){
   //   setProducts([...products, {name:"Product 1", price: 100.00, description: "This is product 1"}])
   // }
 
+  const toggleDarkMode =() =>{
+    setDarkMode(!darkMode)
+  }
+
   return (
-    <Container maxWidth='xl'>
-      
-      <Typography variant='h4'>Re-store</Typography>
-      <Button variant='contained' onClick={() => addProduct()}>Add Product</Button>
-      <Catalog catalogProducts= {products} />
-      </Container>
+  
+    <ThemeProvider theme={theme}>
+      <CssBaseline/>
+    <NavBar toggleDark ={toggleDarkMode} dark={darkMode}/>
+  
+    <Box
+    sx= {{
+      minHeight:'100vh',
+      background: darkMode ? 
+      'radial-gradient(circle, #1e3aBa, #111B27)'
+      :'radial-gradient(circle, #baecf9, #f0f9ff)',
+      py:6
+    }}
+    >
+        <Container maxWidth='xl' sx={{mt:14}}>
+        <Catalog catalogProducts= {products} />
+        </Container>
+
+    </Box>
+   
+      </ThemeProvider>
   )
 }
 
